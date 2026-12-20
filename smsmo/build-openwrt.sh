@@ -40,6 +40,8 @@ cd "${SDK_DIR}"
 echo ">> Preparing feeds and libcurl ..."
 ./scripts/feeds update -a
 ./scripts/feeds install curl
+# The SDK ships without .config; package targets need a generated config.
+make defconfig
 make package/feeds/packages/curl/compile V=s
 
 export STAGING_DIR="${SDK_DIR}/staging_dir/${TARGET_DIR}"

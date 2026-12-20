@@ -35,10 +35,20 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.SDK_NAME }}
-          key: openwrt-sdk-${{ env.VER }}-ramips-mt7621-v1
+          key: openwrt-sdk-${{ env.VER }}-ramips-mt7621-v2
 
       - name: Cross-compile smsmo
-        run: bash smsmo/build-openwrt.sh
+        run: |
+          set -o pipefail
+          bash smsmo/build-openwrt.sh 2>&1 | tee build.log
+
+      - name: Report failure details
+        if: failure()
+        run: |
+          echo "## Build failed" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -100 build.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify binary
         run: |
