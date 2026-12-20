@@ -1,0 +1,32 @@
+# /etc/smsmo.conf  (chmod 600)
+# smsmo monitor configuration. Copy to /etc/smsmo.conf and fill in.
+
+# Modem serial device. Can be overridden with `smsmo -d ... monitor`.
+DEVICE="/dev/ttyUSB2"
+BAUDRATE=115200
+# Preferred SMS storage, leave empty for modem default.
+STORAGE=""
+
+# Seconds between polls.
+POLL_INTERVAL=5
+
+# Single-instance lock directory (tmpfs is fine: reboot clears stale locks).
+LOCK_DIR="/tmp/smsmo.lock"
+
+# --- Delivery sink 1: generic webhook -------------------------------------
+# Feishu / DingTalk / Telegram / any HTTP endpoint accepting JSON.
+# Leave empty if you only want the Feishu sheet.
+WEBHOOK_URL=""
+
+# Body template. Placeholders: {{from}} {{time}} {{body}} {{indexes}}
+# Values are already JSON-escaped, so \n stays a literal backslash-n.
+WEBHOOK_BODY_TEMPLATE="📩 新短信\n发件人: {{from}}\n时间: {{time}}\n内容: {{body}}"
+
+# --- Delivery sink 2: Feishu sheet (optional) ------------------------------
+# When enabled, a row is appended before the webhook is posted.
+# A failed sheet append keeps the SMS in the modem for retry.
+BITABLE_ENABLE=0
+APP_ID=""
+APP_SECRET=""
+APP_TOKEN=""
+TABLE_ID=""

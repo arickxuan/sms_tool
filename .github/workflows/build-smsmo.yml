@@ -1,0 +1,68 @@
+name: Build smsmo (OpenWrt mipsel_24kc)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-smsmo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VER: 24.10.7
+      SDK_NAME: openwrt-sdk-24.10.7-ramips-mt7621_gcc-13.3.0_musl.Linux-x86_64
+      SDK_DIR: ${{ github.workspace }}/openwrt-sdk-24.10.7-ramips-mt7621_gcc-13.3.0_musl.Linux-x86_64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd file make git curl ca-certificates
+
+      - name: Cache OpenWrt SDK
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.SDK_NAME }}
+          key: openwrt-sdk-${{ env.VER }}-ramips-mt7621-v1
+
+      - name: Cross-compile smsmo
+        run: bash smsmo/build-openwrt.sh
+
+      - name: Verify binary
+        run: |
+          test -x smsmo/smsmo
+          file smsmo/smsmo
+          file smsmo/smsmo | grep -q 'MIPS' || { echo "Not a MIPS binary"; exit 1; }
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: smsmo-mipsel_24kc
+          path: |
+            smsmo/smsmo
+            smsmo/smsmo.conf.example
+            smsmo/files/smsmo.init
+            smsmo/README.md
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            smsmo/smsmo
+            smsmo/smsmo.conf.example
+            smsmo/files/smsmo.init
+          generate_release_notes: true

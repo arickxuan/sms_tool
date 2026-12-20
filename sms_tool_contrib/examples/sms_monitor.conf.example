@@ -1,0 +1,28 @@
+# Example configuration for examples/sms_monitor.sh
+# Copy to /etc/sms_monitor.conf and edit. Keep this file 0600 if it holds
+# credentials. Nothing in this repo should ever contain real secrets.
+
+# --- modem ---
+SMS_TOOL="sms_tool"
+DEVICE="/dev/ttyUSB0"
+POLL_INTERVAL=5
+TMP_DIR="/tmp/sms_monitor"
+LOCK_DIR="/tmp/sms_monitor.lock"
+
+# --- generic webhook sink ---
+# Any HTTP endpoint accepting a JSON POST. Leave empty to disable.
+# Feishu bot, DingTalk, Telegram, Gotify, n8n, Home Assistant all work here.
+WEBHOOK_URL=""
+
+# Optional body template. Placeholders: {{text}} {{from}} {{time}} {{body}}
+# {{indexes}}. All values are pre-escaped for JSON, so substitute as-is.
+# If empty, a Feishu-style text message body is used as the default.
+WEBHOOK_BODY_TEMPLATE=""
+
+# --- optional Feishu Sheets sink ---
+# Set to 1 to also append each message to a Feishu sheet.
+BITABLE_ENABLE=0
+FS_APP_ID=""
+FS_APP_SECRET=""
+FS_APP_TOKEN=""
+FS_TABLE_ID=""

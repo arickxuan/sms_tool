@@ -1,0 +1,16 @@
+# WorkBuddy project data (not part of the repository)
+.workbuddy/
+
+# Build artifacts
+*.o
+smsmo/smsmo
+openwrt-sdk-*/
+.sdk/
+
+# Local secrets: never commit real credentials
+sms_monitor.conf
+*.conf
+
+# OS / editor noise
+.DS_Store
+*.swp
